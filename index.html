@@ -1,0 +1,17 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mes devoirs</title>
+<style>:root{color-scheme:light dark}body{max-width:520px;margin:auto;padding:20px;font:18px system-ui}input,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #888}button{cursor:pointer}form{display:flex;gap:8px}#txt{flex:1;min-width:0}li{display:flex;gap:10px;align-items:center;margin:10px 0}li span{flex:1;overflow-wrap:anywhere}.ok{text-decoration:line-through;opacity:.5}#time{font-size:56px;margin:8px 0}</style></head>
+<body><h1>Mes devoirs</h1><form id="f"><input id="txt" placeholder="Ex : maths page 12" required><button>Ajouter</button></form><ul id="list" style="padding:0"></ul>
+<h2>Minuteur de concentration</h2><p id="time">25:00</p><button id="go">Démarrer</button> <button id="reset">Remettre à 25 min</button>
+<script>
+const $=id=>document.getElementById(id);let tasks=[],end=0,left=1500,timer=null;
+try{tasks=JSON.parse(localStorage.getItem("devoirs"))||[]}catch{}
+function save(){try{localStorage.setItem("devoirs",JSON.stringify(tasks))}catch{}draw()}
+function draw(){$("list").replaceChildren(...tasks.map((t,i)=>{const li=document.createElement("li"),c=document.createElement("input"),s=document.createElement("span"),x=document.createElement("button");
+c.type="checkbox";c.checked=t.done;c.onchange=()=>{t.done=c.checked;save()};s.textContent=t.text;if(t.done)s.className="ok";x.textContent="Supprimer";x.onclick=()=>{tasks.splice(i,1);save()};li.append(c,s,x);return li}))}
+$("f").onsubmit=e=>{e.preventDefault();const v=$("txt").value.trim();if(v){tasks.push({text:v,done:false});$("txt").value="";save()}};
+function show(){$("time").textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0")}
+function stop(){clearInterval(timer);timer=null;$("go").textContent="Démarrer"}
+$("go").onclick=()=>{if(timer){stop();return}if(!left)left=1500;end=Date.now()+left*1000;$("go").textContent="Pause";timer=setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));show();if(!left){stop();$("time").textContent="Pause bien méritée !"}},250)};
+$("reset").onclick=()=>{stop();left=1500;show()};
+draw();
+</script></body></html>
